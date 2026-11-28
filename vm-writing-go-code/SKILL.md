@@ -102,7 +102,7 @@ From [VictoriaMetrics goals](https://docs.victoriametrics.com/victoriametrics/go
 
 - Tests should be as close to the real user flow as possible. Look at
   existing tests when in doubt.
-- Write plain tests or use the `f` helper pattern below. Avoid table
+- Write plain tests or use the [f-tests](https://itnext.io/f-tests-as-a-replacement-for-table-driven-tests-in-go-8814a8b19e9e) pattern below. Avoid table
   tests.
 - Assert with plain `if` checks; `reflect.DeepEqual` is fine.
 
