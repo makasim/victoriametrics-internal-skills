@@ -13,6 +13,20 @@ allowed-tools: Bash(bash *git-base.sh), Bash(git diff:*), Bash(git status:*), Ba
 Write Go code that is simple, explicit and easy to grep.
 When in doubt, look at nearby code and follow its patterns.
 
+## Principles
+
+From [VictoriaMetrics goals](https://docs.victoriametrics.com/victoriametrics/goals/):
+
+- A simple solution beats a smart one. Simple code is easier to operate,
+  debug and troubleshoot.
+- Small usability improvements beat major new features. Prefer the
+  smallest change that solves the problem; avoid changes that need
+  significant code or architecture rework.
+- Never break backwards compatibility: users must be able to upgrade to
+  the latest release without changing anything.
+- Removing an unnecessary abstraction is an improvement; adding one is a
+  regression.
+
 ## Rules
 
 ### Control flow
@@ -48,9 +62,6 @@ When in doubt, look at nearby code and follow its patterns.
   parameters, metric names or config fields. Deprecate instead of
   deleting, and keep the old behavior working.
 - On-disk data written by older releases must stay readable.
-- Don't break links to the docs. When a doc section or page moves, keep
-  the old anchor in place with a short note linking to the new location,
-  so the user clicks through. Don't add redirects.
 
 ### Assertions
 
