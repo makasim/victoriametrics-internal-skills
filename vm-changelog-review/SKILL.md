@@ -1,7 +1,7 @@
 ---
 name: vm-changelog-review
 description: Write or review VictoriaMetrics CHANGELOG entries (SECURITY, FEATURE, BUGFIX, Update Note). Use when the user asks to add or write a changelog entry, check or fix changelog lines, write a release note for a change, asks whether a change needs a changelog entry, or edits docs/**/CHANGELOG*.md.
-allowed-tools: Bash(git diff:*), Bash(git branch -r:*), Bash(git status:*), WebFetch
+allowed-tools: Bash(git diff:*), Bash(git branch -r:*), Bash(git status:*), Bash(bash *git-base.sh), WebFetch
 ---
 
 ## Rules
@@ -30,12 +30,9 @@ See [examples.md](examples.md) for real entries of every type.
 
 ## Review workflow
 
-1. Ask the user which base to compare against and whether the change is by an external contributor, unless they already said. Ask in three `AskUserQuestion` calls, one after another:
-   1. Remote: `origin`, `opensource`, `enterprise`. The user can also type the whole `<remote>/<branch>`; then skip the branch question.
-   2. Base branch: offer only branches that exist on the chosen remote (`git branch -r --list '<remote>/*'`), from `main`, `master`, `cluster`, `enterprise-single-node`, `enterprise-cluster`.
-   3. External contributor: `no`, or `yes` with their GitHub username typed in.
-
-   The base is `<remote>/<branch>`.
+1. Find the base and whether the change is by an external contributor, unless the user already said:
+   1. Base: run `bash ${CLAUDE_SKILL_DIR}/git-base.sh`; the first line is the base. If there is no output, ask the user to type `<remote>/<branch>`.
+   2. External contributor: ask with `AskUserQuestion`: `no`, or `yes` with their GitHub username typed in.
 2. Collect the changelog changes: `git diff <base>...HEAD -- 'docs/**/CHANGELOG*.md'` plus uncommitted changes.
 3. Read the code changes: `git diff <base>...HEAD` plus uncommitted changes.
 4. Check each changed entry against the code change. Flag claims the code doesn't support and user-visible changes the entry leaves out.
