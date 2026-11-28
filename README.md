@@ -3,6 +3,7 @@
 Claude Code skills used internally by the VictoriaMetrics team. Each top-level directory with a `SKILL.md` is one skill:
 
 - [`vm-changelog-review`](vm-changelog-review/SKILL.md): review changelog entries or write a new one (`docs/**/CHANGELOG*.md`).
+- [`vm-writing-commit-messages`](vm-writing-commit-messages/SKILL.md): write a commit message for the change.
 
 ## Installation
 
@@ -10,6 +11,7 @@ Claude Code skills used internally by the VictoriaMetrics team. Each top-level d
 
 ```sh
 npx skills add https://github.com/makasim/victoriametrics-internal-skills --skill vm-changelog-review
+npx skills add https://github.com/makasim/victoriametrics-internal-skills --skill vm-writing-commit-messages
 ```
 
 ### From a local clone
@@ -34,10 +36,12 @@ The script links every skill directory into the target dir (creating it if neede
 # User-level
 mkdir -p ~/.claude/skills
 ln -s "$(pwd)/vm-changelog-review" ~/.claude/skills/vm-changelog-review
+ln -s "$(pwd)/vm-writing-commit-messages" ~/.claude/skills/vm-writing-commit-messages
 
 # Repository-level
 mkdir -p ~/path/to/VictoriaMetrics/.claude/skills
 ln -s "$(pwd)/vm-changelog-review" ~/path/to/VictoriaMetrics/.claude/skills/vm-changelog-review
+ln -s "$(pwd)/vm-writing-commit-messages" ~/path/to/VictoriaMetrics/.claude/skills/vm-writing-commit-messages
 ```
 
 Restart Claude Code (or start a new session) to pick up new skills.
