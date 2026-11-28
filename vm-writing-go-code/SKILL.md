@@ -18,8 +18,8 @@ When in doubt, look at nearby code and follow its patterns.
 ### Control flow
 
 - Keep control flow simple: plain loops, `if`, `switch`, early returns.
-- Avoid generics, interfaces, iterators, reflexion, recursion and goroutines/channels
-  unless the task really needs them.
+- Avoid generics, interfaces, iterators, reflection and recursion at all
+  costs. Use goroutines and channels only when the task really needs them.
 - Code should be grep-friendly: a reader should find every caller and
   every use of a name with a plain text search.
 
@@ -40,11 +40,25 @@ When in doubt, look at nearby code and follow its patterns.
 - Be consistent: use the same name for the same thing everywhere, so it
   can be grepped. Reuse the names that existing code already uses.
 
+### Compatibility
+
+- Never break backwards compatibility: users must be able to upgrade to
+  the latest release without changing anything.
+- Don't rename or remove command-line flags, HTTP API paths, query
+  parameters, metric names or config fields. Deprecate instead of
+  deleting, and keep the old behavior working.
+- On-disk data written by older releases must stay readable.
+- Don't break links to the docs. When a doc section or page moves, keep
+  the old anchor in place with a short note linking to the new location,
+  so the user clicks through. Don't add redirects.
+
 ### Assertions
 
 - Use `panic` to assert impossible states: invalid function arguments,
-  broken invariants, unreachable branches. Prefix the message with
-  `BUG: ` or `FATAL: `, e.g. `panic(fmt.Errorf("BUG: unexpected type %T", v))`.
+  broken invariants, unreachable branches.
+- Prefix the message with `BUG: ` when the state means a bug in the code,
+  e.g. `panic(fmt.Errorf("BUG: unexpected type %T", v))`. Use `FATAL: `
+  when the process can't continue for a runtime reason.
 - Don't be over-defensive. Assert what would mean a bug in the code,
   not every value that could in theory be wrong.
 
@@ -64,36 +78,50 @@ When in doubt, look at nearby code and follow its patterns.
 ### Dependencies
 
 - When `go.mod` or `vendor/` changes, check the size of the affected
-  binaries. A binary should not exceed a few tens of MB; flag the change
-  if it pushes a binary past that or grows it noticeably.
-
+  binaries. A binary should stay within a few tens of MB; flag any
+  dependency change that grows it noticeably.
 
 ### Testing
 
-- Test should be as close to real user flow as possible. Look at existing tests when in doubt.
-- Write plain tests or f-test patter. Avoid table tests. 
-- Use if conditions to assert state, reflect.DeepEqual is allowed.
+- Tests should be as close to the real user flow as possible. Look at
+  existing tests when in doubt.
+- Write plain tests or use the `f` helper pattern below. Avoid table
+  tests.
+- Assert with plain `if` checks; `reflect.DeepEqual` is fine.
 
-```
+```go
 func TestFoo(t *testing.T) {
-  f := func(a, b, res int) {
-    t.Helper()
+	f := func(s string, resultExpected int) {
+		t.Helper()
 
-    if a*b != res {
-     t.Fail("TODO: check how existing tests in VictoriaMetrics strcture message")
-}
-  }
+		result := foo(s)
+		if result != resultExpected {
+			t.Fatalf("unexpected result for foo(%q); got %d; want %d", s, result, resultExpected)
+		}
+	}
+
+	f("", 0)
+	f("abc", 3)
 }
 ```
-- For full test run `make test && make apptest && make check-all`.  
+
+- Full test run: `make test && make apptest && make check-all`.
+
+## Writing workflow
+
+- Read the surrounding code first and follow its patterns and names.
+- Make the smallest change that solves the problem.
+- Add or update tests using the patterns above.
+- Run the tests for the changed packages, then suggest the full test run
+  to the user.
 
 ## Review workflow
 
 - Find the base: run `bash ${CLAUDE_SKILL_DIR}/git-base.sh`; the first line is the base.
   If there is no output, ask the user to type `<remote>/<branch>`.
 - Read the changes: `git diff <base>...HEAD` plus uncommitted changes.
-- Check the changed Go code against the rules above. Look only at the
-  changed lines and the code they directly touch.
+- Check the changed Go code against the rules above. Look at the changed
+  lines and the functions that contain them.
 - If `go.mod` or `vendor/` changed, build the affected binaries with
   `go build` and report their sizes.
 - Report each finding as `file:line`, the rule it breaks, and a
