@@ -39,10 +39,12 @@ From [VictoriaMetrics goals](https://docs.victoriametrics.com/victoriametrics/go
 
 ### Structure
 
-- Avoid unnecessary abstraction layers. Package-level vars, flags and
-  state are a fine starting point; add structure only when it pays off.
-- Functions should be short and do one thing well. A function should fit
-  on one or two screens (about 80x24 each).
+- Avoid unnecessary abstraction layers.
+- Start with package-level vars, flags and state. Move them into a struct
+  only when the code needs several independent instances at runtime, or
+  must be stopped and restarted at runtime.
+- Keep functions short and focused on one thing. A function should fit
+  on one or two screens.
 - Keep visibility as small as possible. Prefer unexported vars, funcs,
   consts and types; export only what other packages actually use.
 
@@ -56,8 +58,6 @@ From [VictoriaMetrics goals](https://docs.victoriametrics.com/victoriametrics/go
 
 ### Compatibility
 
-- Never break backwards compatibility: users must be able to upgrade to
-  the latest release without changing anything.
 - Don't rename or remove command-line flags, HTTP API paths, query
   parameters, metric names or config fields. Deprecate instead of
   deleting, and keep the old behavior working.
