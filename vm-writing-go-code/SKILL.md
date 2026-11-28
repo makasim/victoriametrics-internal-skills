@@ -75,9 +75,15 @@ From [VictoriaMetrics goals](https://docs.victoriametrics.com/victoriametrics/go
 
 ### Comments
 
-- Comments explain WHAT the code does and why, not HOW. The code shows
+- Comments explain WHAT the code does and WHY, not HOW. The code shows
   how.
-- Be conservative: don't comment the obvious.
+- Be conservative: don't comment the obvious or restate the code.
+- Do explain context the code can't show: why a workaround exists, why
+  an obvious approach doesn't work, what an edge case protects against.
+  Link the related GitHub issue or PR with an absolute URL, e.g.
+  `// See https://github.com/VictoriaMetrics/VictoriaMetrics/issues/1234`.
+- Doc comments on exported names start with the name, e.g.
+  `// MustOpen opens the storage at the given path.`
 
 ### Performance
 
